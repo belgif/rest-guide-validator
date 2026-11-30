@@ -42,4 +42,19 @@ class RepresentationOfCollectionTest extends AbstractOasRuleTest {
         assertErrorCount(1, callRules("arrayNotCalledItemsUnderProblemJson.yaml"));
     }
 
+    @Test
+    void testSearchPost() {
+        assertNoViolations(callRules("search.yaml"));
+    }
+
+    @Test
+    void testSearchWithoutCollectionResponse() {
+        assertErrorCount(1, callRules("searchWithoutCollectionResponse.yaml"));
+    }
+
+    @Test
+    void testReferencedOperations() {
+        assertErrorCount(2, callRules("referencedOperations.yaml"));
+    }
+
 }

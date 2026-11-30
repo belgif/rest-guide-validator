@@ -1,0 +1,54 @@
+openapi: 3.0.1
+info:
+  title: Referenced collection paths reproduce review F1
+  version: '1.0'
+servers:
+  - url: /api/v1
+paths:
+  /employers/search:
+    $ref: '#/paths/~1queryOperation'
+  /employers:
+    $ref: '#/paths/~1collectionOperation'
+  /employers/{id}:
+    get:
+      operationId: getEmployer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A single employer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employer'
+  /collectionOperation:
+    get:
+      operationId: getCollectionOperation
+      responses:
+        '200':
+          description: Object without an items array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employer'
+  /queryOperation:
+    post:
+      operationId: postSearchOperation
+      responses:
+        '200':
+          description: Object without an items array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employer'
+components:
+  schemas:
+    Employer:
+      type: object
+      properties:
+        name:
+          type: string
