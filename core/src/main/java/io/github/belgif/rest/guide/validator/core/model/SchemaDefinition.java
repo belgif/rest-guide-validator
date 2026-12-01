@@ -46,8 +46,12 @@ public class SchemaDefinition extends OpenApiDefinition<Schema> {
         return this.definitionType.equals(DefinitionType.TOP_LEVEL) ||
                 this.getParent() == null ||
                 !(this.getParent() instanceof SchemaDefinition) ||
-                (!this.getJsonPointer().toString().matches("^.*/(all|any|one)Of/\\d*?$") &&
+                (!isDirectSubSchemaOfCombinator() &&
                         !isNestedInNot());
+    }
+
+    public boolean isDirectSubSchemaOfCombinator() {
+        return this.getJsonPointer().toString().matches("^.*/(all|any|one)Of/\\d*?$");
     }
 
     /**
