@@ -178,7 +178,7 @@ public class Parser {
         while (!filesProcessed.equals(foundReferencedFiles)) {
             for (File file : foundReferencedFiles.stream().filter(f -> !filesProcessed.contains(f)).collect(Collectors.toSet())) {
                 // buildOpenApiSpecification not incorporated in the stream because it throws a checked exception that needs to be thrown further
-                SourceDefinition sourceDefinition = new SourceDefinition(file, buildOpenApiSpecification(file));
+                SourceDefinition sourceDefinition = new SourceDefinition(normalizeFile(file), buildOpenApiSpecification(file));
                 result.src.put(sourceDefinition.getFile().getAbsolutePath(), sourceDefinition);
                 parseDefinitions(result, sourceDefinition);
                 result.assembleAllDefinitions();
@@ -192,7 +192,7 @@ public class Parser {
     public ParserResult parse(ViolationReport violationReport) {
         try {
             var result = new ParserResult();
-            result.openApiFile = openApiFile;
+            result.openApiFile = normalizeFile(openApiFile);
             parseOpenApiFiles(result);
             if (!isOasVersionSupported(result.src.values(), violationReport)) {
                 return null;
@@ -209,7 +209,7 @@ public class Parser {
             IgnoreRulesUtil.findIgnoreRules(result);
             return result;
         } catch (IOException e) {
-            violationReport.addViolation(e.getClass().getSimpleName(), e.getLocalizedMessage(), null, new Line(openApiFile.getName(), 0), ViolationLevel.REQUIRED, "#");
+            violationReport.addViolation(e.getClass().getSimpleName(), e.getLocalizedMessage(), null, new Line(openApiFile.getAbsoluteFile(), 0), ViolationLevel.REQUIRED, "#");
             return null;
         }
     }
@@ -240,7 +240,7 @@ public class Parser {
             unsupportedSources.forEach(sourceDefinition -> {
                 log.warn("Found input file {} of type OpenApi version <<{}>> is not supported. Only OpenAPI " + HUMAN_READABLE_SUPPORTED_VERSIONS + " documents are supported. Attempting to continue validation but it may yield unexpected results or errors.", sourceDefinition.getFileName(), sourceDefinition.getVersion());
                 violationReport.addViolation("[oas-contra]",
-                        "The description of a new REST API SHOULD be provided using OpenAPI 3.0. More recent OpenAPI 3.x versions improve upon OpenAPI 3.0, but SHOULD NOT be used to avoid interoperability problems because they are not yet sufficiently supported by tooling.", null, new Line(sourceDefinition.getFileName(), 0), ViolationLevel.RECOMMENDED, ""
+                        "The description of a new REST API SHOULD be provided using OpenAPI 3.0. More recent OpenAPI 3.x versions improve upon OpenAPI 3.0, but SHOULD NOT be used to avoid interoperability problems because they are not yet sufficiently supported by tooling.", null, new Line(sourceDefinition.getFile().getAbsoluteFile(), 0), ViolationLevel.RECOMMENDED, ""
                 );
             });
             return true;
@@ -248,7 +248,7 @@ public class Parser {
         blockingSources.forEach(sourceDefinition -> {
             log.warn("Found input file {} of type OpenApi version <<{}>> is not supported. Only OpenAPI " + HUMAN_READABLE_SUPPORTED_VERSIONS + " documents are supported.", sourceDefinition.getFileName(), sourceDefinition.getVersion());
             violationReport.addViolation("[oas-contra]",
-                    "The description of a new REST API SHOULD be provided using OpenAPI 3.0. More recent OpenAPI 3.x versions improve upon OpenAPI 3.0, but SHOULD NOT be used to avoid interoperability problems because they are not yet sufficiently supported by tooling.", null, new Line(sourceDefinition.getFileName(), 0), ViolationLevel.RECOMMENDED, ""
+                    "The description of a new REST API SHOULD be provided using OpenAPI 3.0. More recent OpenAPI 3.x versions improve upon OpenAPI 3.0, but SHOULD NOT be used to avoid interoperability problems because they are not yet sufficiently supported by tooling.", null, new Line(sourceDefinition.getFile().getAbsoluteFile(), 0), ViolationLevel.RECOMMENDED, ""
             );
         });
         return false;
@@ -652,6 +652,10 @@ public class Parser {
 
     private static boolean isExternalReference(String ref) {
         return !ref.startsWith("#");
+    }
+
+    private static File normalizeFile(File file) {
+        return file.toPath().toAbsolutePath().normalize().toFile();
     }
 
 }

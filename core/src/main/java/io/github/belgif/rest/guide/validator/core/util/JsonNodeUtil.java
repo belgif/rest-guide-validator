@@ -14,12 +14,26 @@ public class JsonNodeUtil {
     private static ObjectMapper YAML_MAPPER;
     private static ObjectMapper JSON_MAPPER;
 
+    private JsonNodeUtil() {
+    }
+
     public static JsonNode parseJsonNode(File file, boolean yaml) {
         try {
             return getCorrectMapper(yaml).readTree(file);
         } catch (IOException e) {
             throw new RuntimeException("Unable to read openapi file <<" + file.getAbsolutePath() + ">> for JsonNode extraction", e);
         }
+    }
+
+    public static boolean hasOpenApiMarker(JsonNode root) {
+        return root != null && (root.has("openapi") || root.has("swagger"));
+    }
+
+    public static String findVersion(JsonNode root, File file) {
+        if (!hasOpenApiMarker(root)) {
+            throw new RuntimeException("Input file is not a valid OpenAPI document. There is no openapi or swagger property at the document root of " + file.getAbsolutePath());
+        }
+        return root.get(root.has("openapi") ? "openapi" : "swagger").asText();
     }
 
     public static JsonNode findJsonNode(JsonPointer pointer, File openapiFile, Parser.ParserResult result) {

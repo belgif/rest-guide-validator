@@ -184,7 +184,7 @@ public abstract class OpenApiDefinition<T extends Constructible> {
                 return line;
             }
             log.warn("No correct line number found for: {}", jsonPointer);
-            return new Line(openApiFile.getName(), 0);
+            return new Line(openApiFile.getAbsoluteFile(), 0);
         } else {
             return getTopLevelParent().getTopLevelLineNumber();
         }
@@ -206,7 +206,7 @@ public abstract class OpenApiDefinition<T extends Constructible> {
             var jsonParser = factory.createParser(result.getSrc().get(file.getAbsolutePath()).getSrc());
             int ln = followPointers(pointers, jsonParser, approximate);
             if (ln != -1) {
-                return new Line(file.getName(), ln);
+                return new Line(file.getAbsoluteFile(), ln);
             }
         } catch (IOException ex) {
             throw new RuntimeException("Could not parse " + file.getName() + " for linenumber calculation", ex);

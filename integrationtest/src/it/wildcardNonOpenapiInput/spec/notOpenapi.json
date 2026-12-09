@@ -1,0 +1,13 @@
+{
+  "this": {
+    "is": {
+      "not": {
+        "an": {
+          "openapi": {
+            "document": true
+          }
+        }
+      }
+    }
+  }
+}

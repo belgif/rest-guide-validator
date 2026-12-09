@@ -3,16 +3,15 @@ package io.github.belgif.rest.guide.validator.runner.output;
 import io.github.belgif.rest.guide.validator.core.Violation;
 import io.github.belgif.rest.guide.validator.core.ViolationLevel;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.File;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public enum OutputGroupBy {
     RULE("rule") {
         @Override
         public Map<String, List<Violation>> groupViolations(List<Violation> violations) {
+            setCorrectFileNamesOnViolations(violations);
             return collectToGroupedViolations(violations.stream().sorted(
                             Comparator.comparing(Violation::getLevel)
                                     .thenComparing(Violation::getRuleId)
@@ -52,6 +51,7 @@ public enum OutputGroupBy {
     FILE("file") {
         @Override
         public Map<String, List<Violation>> groupViolations(List<Violation> violations) {
+            setCorrectFileNamesOnViolations(violations);
             return collectToGroupedViolations(violations.stream().sorted()
                     .collect(Collectors.groupingBy(
                             v -> v.getLineNumber().getFileName(), LinkedHashMap::new, Collectors.toList()
@@ -91,6 +91,23 @@ public enum OutputGroupBy {
 
     // Should return a map with key: Description of group, and value a list of Violations with their reportMessage set.
     public abstract Map<String, List<Violation>> groupViolations(List<Violation> violations);
+
+    private static void setCorrectFileNamesOnViolations(List<Violation> violations) {
+        var firstFileByName = new HashMap<String, File>();
+        var duplicateNames = new HashSet<String>();
+        for (var violation : violations) {
+            var file = violation.getLineNumber().getFile();
+            var first = firstFileByName.putIfAbsent(file.getName(), file);
+            if (first != null && !first.equals(file)) {
+                duplicateNames.add(file.getName());
+            }
+        }
+        for (var violation : violations) {
+            var line = violation.getLineNumber();
+            var file = line.getFile();
+            line.setFileName(duplicateNames.contains(file.getName()) ? file.getAbsolutePath() : file.getName());
+        }
+    }
 
     public abstract String getIdentifier(Violation violation);
 

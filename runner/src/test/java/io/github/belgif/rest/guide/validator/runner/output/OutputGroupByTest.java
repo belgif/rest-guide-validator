@@ -5,6 +5,7 @@ import io.github.belgif.rest.guide.validator.core.Violation;
 import io.github.belgif.rest.guide.validator.core.ViolationLevel;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,27 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OutputGroupByTest {
+
+    @Test
+    void testRuleOutputDistinguishesDoubleFileNames() {
+        File first = new File("a", "common.yaml").getAbsoluteFile();
+        File second = new File("b", "common.yaml").getAbsoluteFile();
+        File unique = new File("a", "unique.yaml").getAbsoluteFile();
+        var findings = List.of(
+                new Violation("rule1", "Description", ViolationLevel.REQUIRED, new Line(first, 1), "/info"),
+                new Violation("rule2", "Description", ViolationLevel.REQUIRED, new Line(second, 1), "/info"),
+                new Violation("rule1", "Description", ViolationLevel.REQUIRED, new Line(unique, 1), "/info"),
+                new Violation("rule2", "Description", ViolationLevel.REQUIRED, new Line(unique, 2), "/info"));
+
+        OutputGroupBy.RULE.groupViolations(findings);
+
+        assertTrue(findings.get(0).getReportMessage().contains(first.getAbsolutePath()));
+        assertTrue(findings.get(1).getReportMessage().contains(second.getAbsolutePath()));
+        for (var finding : findings.subList(2, 4)) {
+            assertTrue(finding.getReportMessage().contains(unique.getName()));
+            assertFalse(finding.getReportMessage().contains(unique.getAbsolutePath()));
+        }
+    }
 
     @Test
     void groupByRuleTest() {
@@ -103,17 +125,18 @@ class OutputGroupByTest {
 
     private List<Violation> getViolationCollection() {
         List<Violation> violations = new ArrayList<>();
-        Violation fileOneMandatoryOne = new Violation("rule1", "description", "first message", ViolationLevel.REQUIRED, new Line("file1", 1), "pointer/to");
-        Violation fileOneMandatoryTwo = new Violation("rule2", "description", ViolationLevel.REQUIRED, new Line("file1", 100), "pointer/to");
-        Violation fileTwoMandatoryTwo = new Violation("rule2", "description", ViolationLevel.REQUIRED, new Line("file2", 1), "pointer/to");
-        Violation fileOneMandatoryThree = new Violation("rule3", "description", ViolationLevel.REQUIRED, new Line("file1", 101), "pointer/to");
-        Violation fileOneIgnoredOne = new Violation("rule1", "ignored: this is ignored", ViolationLevel.IGNORED, new Line("file1", 50), "pointer/to");
-        Violation fileTwoMandatoryOne = new Violation("rule1", "description", ViolationLevel.REQUIRED, new Line("file2", 20), "pointer/to");
-        Violation fileTwoMandatoryOneDifferentMessage = new Violation("rule1", "nope", ViolationLevel.REQUIRED, new Line("file2", 12), "pointer/to");
-        Violation fileTwoRecommended = new Violation("rule4", "recommended description", ViolationLevel.RECOMMENDED, new Line("file2", 19), "pointer/to");
-
-        Violation fileOneMandatoryFive = new Violation("rule5", "description of rule5", "This MUST be fixed", ViolationLevel.REQUIRED, new Line("file1", 20), "pointer/to/mandatory");
-        Violation fileOneRecommendedFive = new Violation("rule5", "description of rule5", "This SHOULD be fixed", ViolationLevel.RECOMMENDED, new Line("file1", 26), "pointer/to/recommended");
+        File file1 = new File("file1");
+        File file2 = new File("file2");
+        Violation fileOneMandatoryOne = new Violation("rule1", "description", "first message", ViolationLevel.REQUIRED, new Line(file1, 1), "pointer/to");
+        Violation fileOneMandatoryTwo = new Violation("rule2", "description", ViolationLevel.REQUIRED, new Line(file1, 100), "pointer/to");
+        Violation fileTwoMandatoryTwo = new Violation("rule2", "description", ViolationLevel.REQUIRED, new Line(file2, 1), "pointer/to");
+        Violation fileOneMandatoryThree = new Violation("rule3", "description", ViolationLevel.REQUIRED, new Line(file1, 101), "pointer/to");
+        Violation fileOneIgnoredOne = new Violation("rule1", "ignored: this is ignored", ViolationLevel.IGNORED, new Line(file1, 50), "pointer/to");
+        Violation fileTwoMandatoryOne = new Violation("rule1", "description", ViolationLevel.REQUIRED, new Line(file2, 20), "pointer/to");
+        Violation fileTwoMandatoryOneDifferentMessage = new Violation("rule1", "nope", ViolationLevel.REQUIRED, new Line(file2, 12), "pointer/to");
+        Violation fileTwoRecommended = new Violation("rule4", "recommended description", ViolationLevel.RECOMMENDED, new Line(file2, 19), "pointer/to");
+        Violation fileOneMandatoryFive = new Violation("rule5", "description of rule5", "This MUST be fixed", ViolationLevel.REQUIRED, new Line(file1, 20), "pointer/to/mandatory");
+        Violation fileOneRecommendedFive = new Violation("rule5", "description of rule5", "This SHOULD be fixed", ViolationLevel.RECOMMENDED, new Line(file1, 26), "pointer/to/recommended");
 
         violations.add(fileTwoRecommended);
         violations.add(fileTwoMandatoryOne);

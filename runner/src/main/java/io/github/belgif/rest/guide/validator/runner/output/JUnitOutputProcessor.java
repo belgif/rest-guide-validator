@@ -1,8 +1,8 @@
 package io.github.belgif.rest.guide.validator.runner.output;
 
-import io.github.belgif.rest.guide.validator.core.ViolationReport;
 import io.github.belgif.rest.guide.validator.core.Violation;
 import io.github.belgif.rest.guide.validator.core.ViolationLevel;
+import io.github.belgif.rest.guide.validator.core.ViolationReport;
 import io.github.belgif.rest.guide.validator.runner.output.junit.Failure;
 import io.github.belgif.rest.guide.validator.runner.output.junit.Testcase;
 import io.github.belgif.rest.guide.validator.runner.output.junit.Testsuite;
@@ -14,8 +14,11 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Output processor to write a junit xml test result.
@@ -26,6 +29,8 @@ import java.util.*;
 @Setter
 @Slf4j
 public class JUnitOutputProcessor extends OutputProcessor {
+    private static final Pattern ILLEGAL_FILENAME_CHARACTERS = Pattern.compile("[\\\\/:*?\"<>|\\p{Cntrl}]");
+
     /**
      * Output directory.
      */
@@ -39,8 +44,7 @@ public class JUnitOutputProcessor extends OutputProcessor {
         this.start = System.currentTimeMillis();
     }
 
-
-    public void write(Testsuite testsuite) {
+    public void write(Testsuite testsuite, String reportName) {
         if (testsuite == null)
             throw new IllegalArgumentException("testsuite cannot be null");
         if (outputDirectory == null || !outputDirectory.isDirectory() || !outputDirectory.canWrite())
@@ -48,16 +52,64 @@ public class JUnitOutputProcessor extends OutputProcessor {
         try {
             var mar = JAXBContext.newInstance(Testsuite.class).createMarshaller();
             mar.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-            mar.marshal(testsuite, new File(outputDirectory, "TEST-" + testsuite.getName() + ".xml"));
+            mar.marshal(testsuite, new File(outputDirectory, "TEST-" + reportName + ".xml"));
         } catch (JAXBException e) {
             log.error(e.getMessage(), e);
         }
+    }
+
+    private static String getSafeReportName(String name, Path commonRoot) {
+        if (!ILLEGAL_FILENAME_CHARACTERS.matcher(name).find()) {
+            return name;
+        }
+        var relativeName = commonRoot == null ? name : commonRoot.relativize(Path.of(name).normalize()).toString();
+        return ILLEGAL_FILENAME_CHARACTERS.matcher(relativeName).replaceAll("-");
+    }
+
+    private static Path findCommonParentFolder(List<Path> paths) {
+        var parent = paths.get(0).getParent();
+        for (var path : paths) {
+            while (parent != null && !path.startsWith(parent)) {
+                parent = parent.getParent();
+            }
+        }
+        return parent;
+    }
+
+    private Map<String, String> findReportNames(Set<String> identifiers) {
+        Map<String, Path> commonRoots = new HashMap<>();
+        if (getOutputGroupBy() == OutputGroupBy.FILE) {
+            identifiers.stream().map(File::new).filter(File::isAbsolute)
+                    .map(file -> file.toPath().normalize())
+                    .collect(Collectors.groupingBy(path -> path.getFileName().toString()))
+                    .forEach((basename, paths) -> commonRoots.put(basename, findCommonParentFolder(paths)));
+        }
+
+        Map<String, String> names = new HashMap<>();
+        var usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (var identifier : identifiers) {
+            if (!ILLEGAL_FILENAME_CHARACTERS.matcher(identifier).find() && usedNames.add(identifier)) {
+                names.put(identifier, identifier);
+            }
+        }
+        for (var identifier : identifiers) {
+            if (!names.containsKey(identifier)) {
+                var base = getSafeReportName(identifier, commonRoots.get(new File(identifier).getName()));
+                var name = base;
+                for (int suffix = 2; !usedNames.add(name); suffix++) {
+                    name = base + "-" + suffix;
+                }
+                names.put(identifier, name);
+            }
+        }
+        return names;
     }
 
     @Override
     public void process(ViolationReport violationReport) {
         Map<String, List<Violation>> groupedViolations = this.getOutputGroupBy().groupViolations(violationReport.getViolations());
         var testSuites = findTestSuites(groupedViolations);
+        var reportNames = findReportNames(testSuites.keySet());
         testSuites.forEach((identifier, violationsKeys) -> {
             var allViolations = violationsKeys.stream().map(groupedViolations::get).flatMap(Collection::stream).toList();
             var amountOfTests = allViolations.size();
@@ -84,11 +136,11 @@ public class JUnitOutputProcessor extends OutputProcessor {
                     testcaseBuilder.skipped(key);
                 }
 
-                var testcase = testcaseBuilder.time(calculateTime()+"").build();
+                var testcase = testcaseBuilder.time(calculateTime() + "").build();
                 violationsForGroup.forEach(v -> testcase.appendSysOut(v.getReportMessage()));
                 testsuite.addTestcase(testcase);
             });
-            write(testsuite);
+            write(testsuite, reportNames.get(identifier));
         });
     }
 

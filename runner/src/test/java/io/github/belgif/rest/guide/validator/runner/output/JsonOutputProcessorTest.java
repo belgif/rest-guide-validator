@@ -29,9 +29,10 @@ class JsonOutputProcessorTest {
 
     private ViolationReport getViolationAggregator() {
         var openApiViolationAggregator = new ViolationReport();
-        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line("", 155), ViolationLevel.REQUIRED, "/MyPointer");
-        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line("", 170), ViolationLevel.REQUIRED, "/MyPointer");
-        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line("", 180), ViolationLevel.REQUIRED, "/MyPointer");
+        var file = new File("");
+        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line(file, 155), ViolationLevel.REQUIRED, "/MyPointer");
+        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line(file, 170), ViolationLevel.REQUIRED, "/MyPointer");
+        openApiViolationAggregator.addViolation("Rule-test", "The rule message", null, new Line(file, 180), ViolationLevel.REQUIRED, "/MyPointer");
 
         return openApiViolationAggregator;
     }
