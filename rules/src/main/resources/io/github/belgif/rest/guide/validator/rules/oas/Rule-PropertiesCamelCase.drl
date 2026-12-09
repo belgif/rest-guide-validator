@@ -22,28 +22,25 @@ function boolean isExceptionallyAllowedWithinCloudEvents(SchemaDefinition schema
     if (!"data_base64".equals(nonLowerCamelCasePropertyName)) {
         return false;
     }
-    Predicate<SchemaDefinition> matchesBase = candidate -> "AsynchronousMessage".equals(candidate.getIdentifier());
     SchemaDefinition context = schemaDefinition;
-    while (true) {
-        SchemaDefinition candidate = context;
+        String inheritsFrom = "AsynchronousMessageBase";
         while (true) {
-            if (matchesBase.test(candidate)) {
+            SchemaDefinition candidate = context;
+            while (candidate.getModel().getRef() != null) {
+                if (ApiFunctions.inheritsFromSchema(candidate, inheritsFrom, parserResult)) {
+                    return true;
+                }
+                candidate = (SchemaDefinition) parserResult.resolve(candidate.getModel());
+            }
+            if (ApiFunctions.inheritsFromSchema(candidate, inheritsFrom, parserResult)) {
                 return true;
             }
-            if (candidate.getModel().getRef() == null) {
-                break;
+            if (context.isHighLevelSchema()) {
+                return false;
             }
-            candidate = (SchemaDefinition) parserResult.resolve(candidate.getModel());
+            context = (SchemaDefinition) context.getParent();
         }
-        if (candidate.getModel().getAllOf() != null && candidate.getModel().getAllOf().stream().anyMatch(member -> ApiFunctions.schemaMeetsCondition(member, parserResult, matchesBase))) {
-            return true;
-        }
-        if (context.isHighLevelSchema()) {
-            return false;
-        }
-        context = (SchemaDefinition) context.getParent();
     }
-}
 
 rule "Properties CamelCase"
 	when

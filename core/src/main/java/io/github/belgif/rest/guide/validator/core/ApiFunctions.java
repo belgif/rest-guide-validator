@@ -410,7 +410,7 @@ public class ApiFunctions {
      * @return true if schemaDefinition is or inherits from a schemaDefinition with identifier schemaName
      */
     public static boolean inheritsFromSchema(SchemaDefinition schemaDefinition, String schemaName, Parser.ParserResult result) {
-        SchemaDefinition resolvedSchemaDefinition = (SchemaDefinition) result.resolve(schemaDefinition.getModel());
+        SchemaDefinition resolvedSchemaDefinition = recursiveResolve(schemaDefinition.getModel(), result);
         if (resolvedSchemaDefinition.getIdentifier() != null && resolvedSchemaDefinition.getIdentifier().equals(schemaName)) {
             return true;
         }
