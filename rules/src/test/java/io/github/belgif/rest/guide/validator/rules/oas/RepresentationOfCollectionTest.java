@@ -49,7 +49,7 @@ class RepresentationOfCollectionTest extends AbstractOasRuleTest {
 
     @Test
     void testSearchWithoutCollectionResponse() {
-        assertErrorCount(1, callRules("searchWithoutCollectionResponse.yaml"));
+        assertErrorCount(2, callRules("searchWithoutCollectionResponse.yaml"));
     }
 
     @Test
