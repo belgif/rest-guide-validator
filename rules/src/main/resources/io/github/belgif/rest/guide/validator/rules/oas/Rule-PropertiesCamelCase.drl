@@ -23,24 +23,17 @@ function boolean isExceptionallyAllowedWithinCloudEvents(SchemaDefinition schema
         return false;
     }
     SchemaDefinition context = schemaDefinition;
-        String inheritsFrom = "AsynchronousMessageBase";
-        while (true) {
-            SchemaDefinition candidate = context;
-            while (candidate.getModel().getRef() != null) {
-                if (ApiFunctions.inheritsFromSchema(candidate, inheritsFrom, parserResult)) {
-                    return true;
-                }
-                candidate = (SchemaDefinition) parserResult.resolve(candidate.getModel());
-            }
-            if (ApiFunctions.inheritsFromSchema(candidate, inheritsFrom, parserResult)) {
-                return true;
-            }
-            if (context.isHighLevelSchema()) {
-                return false;
-            }
-            context = (SchemaDefinition) context.getParent();
+    String inheritsFrom = "AsynchronousMessageBase";
+    while (true) {
+        if (ApiFunctions.inheritsFromSchema(context, inheritsFrom, parserResult)) {
+            return true;
         }
+        if (context.isHighLevelSchema()) {
+            return false;
+        }
+        context = (SchemaDefinition) context.getParent();
     }
+}
 
 rule "Properties CamelCase"
 	when
