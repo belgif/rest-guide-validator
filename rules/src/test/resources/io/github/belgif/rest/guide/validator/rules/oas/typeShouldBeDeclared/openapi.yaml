@@ -23,12 +23,27 @@ components:
           format: date-time
     ValidSchemaWithoutType:
       type: object
-      oneOf:
-        - properties:
-            prop1:
-              type: string
-              format: date-time
-        - properties:
-            prop2:
-              type: string
-              format: date-time
+      properties:
+        prop1:
+          type: string
+          oneOf:
+            - format: date-time
+              not:
+                format: binary
+            - format: uuid
+            - not:
+                format: email
+          not:
+            format: ipv4
+        prop2:
+          type: object
+          oneOf:
+            - properties:
+                prop3:
+                  type: string
+                  format: date-time
+            - properties:
+                prop4:
+                  type: string
+                  format: uuid
+        prop5: {}

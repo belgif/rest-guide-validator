@@ -51,7 +51,9 @@ public class SchemaDefinition extends OpenApiDefinition<Schema> {
     }
 
     public boolean isDirectSubSchemaOfCombinator() {
-        return this.getJsonPointer().toString().matches("^.*/(all|any|one)Of/\\d*?$");
+        return this.getJsonPointer().toString().matches("^.*/(all|any|one)Of/\\d*?$") ||
+                (this.getParent() instanceof SchemaDefinition parentSchema &&
+                        this.getJsonPointer().toString().equals(parentSchema.getJsonPointer().add("not").toString()));
     }
 
     /**
