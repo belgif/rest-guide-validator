@@ -22,17 +22,7 @@ function boolean isExceptionallyAllowedWithinCloudEvents(SchemaDefinition schema
     if (!"data_base64".equals(nonLowerCamelCasePropertyName)) {
         return false;
     }
-    SchemaDefinition context = schemaDefinition;
-    String inheritsFrom = "AsynchronousMessageBase";
-    while (true) {
-        if (ApiFunctions.inheritsFromSchema(context, inheritsFrom, parserResult)) {
-            return true;
-        }
-        if (context.isHighLevelSchema()) {
-            return false;
-        }
-        context = (SchemaDefinition) context.getParent();
-    }
+    return ApiFunctions.inheritsFromSchema(schemaDefinition.getHighLevelSchema(), "AsynchronousMessageBase", parserResult);
 }
 
 rule "Properties CamelCase"
