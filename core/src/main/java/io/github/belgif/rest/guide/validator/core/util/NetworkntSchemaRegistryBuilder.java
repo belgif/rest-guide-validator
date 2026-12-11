@@ -3,12 +3,13 @@ package io.github.belgif.rest.guide.validator.core.util;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.NumericNode;
 import com.networknt.schema.ExecutionContext;
-import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaContext;
+import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.dialect.Dialect;
 import com.networknt.schema.dialect.Dialects;
 import com.networknt.schema.format.Format;
+import com.networknt.schema.keyword.NonValidationKeyword;
 import com.networknt.schema.resource.MapResourceLoader;
 import com.networknt.schema.resource.SchemaLoader;
 import com.networknt.schema.utils.JsonType;
@@ -19,6 +20,18 @@ import java.util.Map;
 
 final class NetworkntSchemaRegistryBuilder {
     private static final Dialect OPEN_API_30_DIALECT = Dialect.builder(Dialects.getOpenApi30())
+            // Because the OpenAPI document is not a schema, we register its top-level fields as non-validation keywords.
+            .keyword(new NonValidationKeyword("openapi"))
+            .keyword(new NonValidationKeyword("info"))
+            .keyword(new NonValidationKeyword("servers"))
+            .keyword(new NonValidationKeyword("paths"))
+            .keyword(new NonValidationKeyword("components"))
+            .keyword(new NonValidationKeyword("tags"))
+            .keyword(new NonValidationKeyword("security"))
+            // networknt omits these registrations, but its minimum/maximum
+            // validators already enforce OpenAPI 3.0's boolean exclusive bounds.
+            .keyword(new NonValidationKeyword("exclusiveMaximum"))
+            .keyword(new NonValidationKeyword("exclusiveMinimum"))
             .format(new Int32Format())
             .format(new Int64Format())
             .format(new FloatFormat())
