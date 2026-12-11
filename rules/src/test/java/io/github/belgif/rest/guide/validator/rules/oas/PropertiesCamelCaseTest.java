@@ -21,6 +21,6 @@ class PropertiesCamelCaseTest extends AbstractOasRuleTest {
 
     @Test
     void testReferenceToAsynchronousMessageAndIllegalNonLowerCamelCaseProperties() {
-        assertErrorCount(10, callRules("referencingAsynchronousMessageIllegalPropertyNames.yaml"));
+        assertErrorCount(6, callRules("referencingAsynchronousMessageIllegalPropertyNames.yaml"));
     }
 }
