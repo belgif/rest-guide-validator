@@ -1,0 +1,11 @@
+openapi: 3.0.4
+info:
+  title: Type should be declared
+  version: 1.0.0
+paths: { }
+components:
+  schemas:
+    SchemaWithoutTypes:
+      properties:
+        prop1:
+          format: date-time
