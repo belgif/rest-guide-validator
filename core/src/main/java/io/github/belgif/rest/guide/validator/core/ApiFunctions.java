@@ -147,14 +147,14 @@ public class ApiFunctions {
         /**
          * @formatter:off
          * ex.
-         {@snippet lang=yaml:
-         oneOf:
-         - description: anything allowed in this subschema # missing type -> any allowed
-         - type: object
-         - oneOf:
-             - type: object
-             - type: string
-         }
+        {@snippet lang=yaml:
+        oneOf:
+          - description: anything allowed in this subschema # missing type -> any allowed
+          - type: object
+          - oneOf:
+            - type: object
+            - type: string
+        }
 
         results in union of   [ null, (object), (object, string) ] which is (null) - any type allowed
          @formatter:on
@@ -410,7 +410,7 @@ public class ApiFunctions {
      * @return true if schemaDefinition is or inherits from a schemaDefinition with identifier schemaName
      */
     public static boolean inheritsFromSchema(SchemaDefinition schemaDefinition, String schemaName, Parser.ParserResult result) {
-        SchemaDefinition resolvedSchemaDefinition = (SchemaDefinition) result.resolve(schemaDefinition.getModel());
+        SchemaDefinition resolvedSchemaDefinition = recursiveResolve(schemaDefinition.getModel(), result);
         if (resolvedSchemaDefinition.getIdentifier() != null && resolvedSchemaDefinition.getIdentifier().equals(schemaName)) {
             return true;
         }

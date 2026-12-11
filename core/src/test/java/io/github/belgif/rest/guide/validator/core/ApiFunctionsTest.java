@@ -298,6 +298,188 @@ class ApiFunctionsTest {
         assertEquals(1, validationResult.allowedTypes().size());
     }
 
+    @Test
+    void inheritsFromSchemaWhenSchemaIsTarget() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                """);
+        var schema = getSchemaDefinition("TestBase", openapi);
+        assertTrue(ApiFunctions.inheritsFromSchema(schema, "TestBase", openapi));
+    }
+
+    @Test
+    void doesNotInheritFromSchemaWithoutAllOf() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Plain:
+                      type: object
+                      properties:
+                        myProperty:
+                          type: string
+                """);
+        var schema = getSchemaDefinition("Plain", openapi);
+        assertFalse(ApiFunctions.inheritsFromSchema(schema, "TestBase", openapi));
+    }
+
+    @Test
+    void inheritsFromSchemaThroughDirectAlias() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Alias:
+                      $ref: '#/components/schemas/TestBase'
+                """);
+        var alias = getSchemaDefinition("Alias", openapi);
+        assertTrue(ApiFunctions.inheritsFromSchema(alias, "TestBase", openapi));
+    }
+
+    @Test
+    void inheritsFromSchemaThroughAliasToInheritingSchema() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Message:
+                      allOf:
+                        - $ref: '#/components/schemas/TestBase'
+                    AliasMessage:
+                      $ref: '#/components/schemas/Message'
+                """);
+        var alias = getSchemaDefinition("AliasMessage", openapi);
+        assertTrue(ApiFunctions.inheritsFromSchema(alias, "TestBase", openapi));
+    }
+
+    @Test
+    void inheritanceDoesNotCrossAllOfBranches() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    ExtraSchema:
+                      type: object
+                    Message:
+                      allOf:
+                        - $ref: '#/components/schemas/TestBase'
+                        - $ref: '#/components/schemas/ExtraSchema'
+                        - type: object
+                """);
+        var message = getSchemaDefinition("Message", openapi);
+        var extraSchema = getSchemaDefinition("ExtraSchema", openapi);
+        assertTrue(ApiFunctions.inheritsFromSchema(message, "TestBase", openapi));
+        assertFalse(ApiFunctions.inheritsFromSchema(extraSchema, "TestBase", openapi));
+    }
+
+    @Test
+    void inheritsFromSchemaThroughNestedInlineAllOf() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Message:
+                      allOf:
+                        - allOf:
+                            - type: object
+                            - allOf:
+                                - $ref: '#/components/schemas/TestBase'
+                """);
+        var message = getSchemaDefinition("Message", openapi);
+        var outerInlineSchema = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Message/allOf/0".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        var innerInlineSchema = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Message/allOf/0/allOf/1".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        var plainBranch = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Message/allOf/0/allOf/0".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        assertTrue(ApiFunctions.inheritsFromSchema(message, "TestBase", openapi));
+        assertTrue(ApiFunctions.inheritsFromSchema(outerInlineSchema, "TestBase", openapi));
+        assertTrue(ApiFunctions.inheritsFromSchema(innerInlineSchema, "TestBase", openapi));
+        assertFalse(ApiFunctions.inheritsFromSchema(plainBranch, "TestBase", openapi));
+    }
+
+    @Test
+    void doesNotInheritFromSchemaThroughOneOf() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Choice:
+                      oneOf:
+                        - allOf:
+                            - $ref: '#/components/schemas/TestBase'
+                        - type: object
+                """);
+        var choice = getSchemaDefinition("Choice", openapi);
+        var inheritingBranch = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Choice/oneOf/0".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        var plainBranch = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Choice/oneOf/1".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        assertFalse(ApiFunctions.inheritsFromSchema(choice, "TestBase", openapi));
+        assertTrue(ApiFunctions.inheritsFromSchema(inheritingBranch, "TestBase", openapi));
+        assertFalse(ApiFunctions.inheritsFromSchema(plainBranch, "TestBase", openapi));
+    }
+
+    @Test
+    void doesNotInheritFromSchemaThroughAnyOf() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Choice:
+                      anyOf:
+                        - allOf:
+                            - $ref: '#/components/schemas/TestBase'
+                        - type: object
+                """);
+        var choice = getSchemaDefinition("Choice", openapi);
+        var inheritingBranch = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Choice/anyOf/0".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        var plainBranch = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Choice/anyOf/1".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        assertFalse(ApiFunctions.inheritsFromSchema(choice, "TestBase", openapi));
+        assertTrue(ApiFunctions.inheritsFromSchema(inheritingBranch, "TestBase", openapi));
+        assertFalse(ApiFunctions.inheritsFromSchema(plainBranch, "TestBase", openapi));
+    }
+
+    @Test
+    void referencedPropertyDoesNotConferInheritanceOnItsContainer() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    Message:
+                      allOf:
+                        - $ref: '#/components/schemas/TestBase'
+                    Container:
+                      type: object
+                      properties:
+                        myProperty:
+                          $ref: '#/components/schemas/Message'
+                """);
+        var container = getSchemaDefinition("Container", openapi);
+        var propertySchema = openapi.getSchemas().stream()
+                .filter(def -> "/components/schemas/Container/properties/myProperty".equals(def.getPrintableJsonPointer()))
+                .findFirst().orElseThrow();
+        assertFalse(ApiFunctions.inheritsFromSchema(container, "TestBase", openapi));
+        assertTrue(ApiFunctions.inheritsFromSchema(propertySchema, "TestBase", openapi));
+    }
+
+    @Test
+    void inheritanceFromSchemaIsDirectional() {
+        var openapi = parseOpenApiFromString("""
+                    TestBase:
+                      type: object
+                    ExtensionMessage:
+                      allOf:
+                        - $ref: '#/components/schemas/TestBase'
+                """);
+        var extensionMessage = getSchemaDefinition("ExtensionMessage", openapi);
+        var testBase = getSchemaDefinition("TestBase", openapi);
+        assertTrue(ApiFunctions.inheritsFromSchema(extensionMessage, "TestBase", openapi));
+        assertFalse(ApiFunctions.inheritsFromSchema(testBase, "ExtensionMessage", openapi));
+    }
+
     private SchemaDefinition getSchemaDefinition(String schemaIdentifier, Parser.ParserResult parserResult) {
         return parserResult.getSchemas().stream()
                 .filter(def -> def.getIdentifier() != null && def.getIdentifier().equals(schemaIdentifier))

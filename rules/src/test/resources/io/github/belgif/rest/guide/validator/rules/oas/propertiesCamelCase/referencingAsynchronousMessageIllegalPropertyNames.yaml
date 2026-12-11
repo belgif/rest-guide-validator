@@ -1,0 +1,58 @@
+openapi: "3.0.3"
+info:
+  version: 1.0.0
+  title: testcase PropertiesCamelCaseTest
+servers:
+  - url: petstore.swagger.io
+paths: {}
+components:
+  schemas:
+    Pet:
+      type: "object"
+      properties:
+        asynchronous_pet:
+          $ref: 'cloudEvents.yaml#/components/schemas/AsynchronousMessage'
+
+    MyMessage:
+      allOf:
+        - $ref: 'cloudEvents.yaml#/components/schemas/AsynchronousMessage'
+      properties:
+        my_property:
+          type: string
+
+    SchemaWithIllegalProperty:
+      allOf:
+        - $ref: 'cloudEvents.yaml#/components/schemas/AsynchronousMessage'
+      properties:
+        payload:
+          type: object
+          properties:
+            data_base64:
+              type: string
+
+    SchemaWithIllegalAdditionalProperties:
+      allOf:
+        - $ref: 'cloudEvents.yaml#/components/schemas/AsynchronousMessage'
+      additionalProperties:
+        type: object
+        properties:
+          data_base64:
+            type: string
+
+    SchemaWithIllegalItems:
+      allOf:
+        - $ref: 'cloudEvents.yaml#/components/schemas/AsynchronousMessage'
+      properties:
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              data_base64:
+                type: string
+
+    BasicSchema:
+      type: object
+      properties:
+        data_base64:
+          type: string
