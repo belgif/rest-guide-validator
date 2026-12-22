@@ -1,0 +1,10 @@
+openapi: 3.0.0
+x-reusable-definitions-only: true
+info:
+  title: Common schemas
+  version: v1
+paths: {}
+components:
+  schemas:
+    bad_name:
+      type: object

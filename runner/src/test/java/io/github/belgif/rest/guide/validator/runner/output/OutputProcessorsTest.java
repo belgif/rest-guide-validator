@@ -6,6 +6,8 @@ import io.github.belgif.rest.guide.validator.core.Violation;
 import io.github.belgif.rest.guide.validator.core.ViolationLevel;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
+
 import static org.junit.jupiter.api.Assertions.fail;
 
 class OutputProcessorsTest {
@@ -52,10 +54,11 @@ class OutputProcessorsTest {
 
     private ViolationReport getViolationAggregator() {
         var openApiViolationAggregator = new ViolationReport();
-        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line("file1", 155), ViolationLevel.REQUIRED, "/MyPointer");
-        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line("file2", 150), ViolationLevel.REQUIRED, "/MyPointer2");
-        openApiViolationAggregator.addViolation("Second-Rule", "My message", null, new Line("file1", 155), ViolationLevel.REQUIRED, "/MyPointer");
-        var ignoredViolation = new Violation("Rule-test", "This message is IGNORED", ViolationLevel.IGNORED, new Line("file1", 120), "myOtherPointer");
+        File file1 = new File("file1");
+        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line(file1, 155), ViolationLevel.REQUIRED, "/MyPointer");
+        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line(new File("file2"), 150), ViolationLevel.REQUIRED, "/MyPointer2");
+        openApiViolationAggregator.addViolation("Second-Rule", "My message", null, new Line(file1, 155), ViolationLevel.REQUIRED, "/MyPointer");
+        var ignoredViolation = new Violation("Rule-test", "This message is IGNORED", ViolationLevel.IGNORED, new Line(file1, 120), "myOtherPointer");
         openApiViolationAggregator.addViolation(ignoredViolation);
 
         return openApiViolationAggregator;

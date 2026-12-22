@@ -1,0 +1,13 @@
+openapi: 3.0.0
+x-reusable-definitions-only: true
+info:
+  title: Common schemas
+  version: v1
+paths: {}
+components:
+  schemas:
+    local_bad:
+      type: object
+      properties:
+        shared:
+          $ref: '../shared/shared.yaml#/components/schemas/shared_bad'

@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.File;
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
@@ -77,9 +78,9 @@ public class ViolationReport {
     private boolean addExcludedFileViolation(OpenApiDefinition<?> openApiDefinition) {
         Path relativePath = openApiDefinition.getResult().getOpenApiFile().getParentFile().toPath().relativize(openApiDefinition.getOpenApiFile().toPath());
         if (fileShouldBeExcluded(relativePath)) {
-            var fileName = openApiDefinition.getOpenApiFile().getName();
-            if (!isExcludedFileInViolations(fileName)) {
-                this.addViolation("[ignored-file]", "File ignored: " + fileName, null, new Line(fileName, 0), ViolationLevel.IGNORED, "");
+            var file = openApiDefinition.getOpenApiFile().getAbsoluteFile();
+            if (!isExcludedFileInViolations(file)) {
+                this.addViolation("[ignored-file]", "File ignored: " + file.getName(), null, new Line(file, 0), ViolationLevel.IGNORED, "");
             }
             return true;
         }
@@ -100,8 +101,8 @@ public class ViolationReport {
         return false;
     }
 
-    private boolean isExcludedFileInViolations(String fileName) {
-        return violations.stream().anyMatch(violation -> violation.getLineNumber().getFileName().equals(fileName));
+    private boolean isExcludedFileInViolations(File file) {
+        return violations.stream().anyMatch(violation -> violation.getLineNumber().getFile().equals(file));
     }
 
     private boolean fileShouldBeExcluded(Path relativePath) {

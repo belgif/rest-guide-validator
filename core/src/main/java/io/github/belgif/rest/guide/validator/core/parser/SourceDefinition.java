@@ -30,7 +30,7 @@ public class SourceDefinition {
         this.openApi = openApi;
         this.hasReusableDefinitionsOnly = findHasReusableDefinitionsOnly(openApi);
         this.jsonNode = JsonNodeUtil.parseJsonNode(file, isYaml);
-        this.version = findVersion(openApi, jsonNode, file);
+        this.version = JsonNodeUtil.findVersion(jsonNode, file);
     }
 
     public static boolean checkIsYaml(String fileName) {
@@ -49,14 +49,4 @@ public class SourceDefinition {
         }
         return false;
     }
-
-    private static String findVersion(OpenAPI openapi, JsonNode jsonNode, File file) {
-        if (jsonNode.has("openapi")) {
-            return openapi.getOpenapi();
-        } else if (jsonNode.has("swagger")) {
-            return jsonNode.get("swagger").asText();
-        }
-        throw new RuntimeException("Input file is not a valid OpenAPI document. There is no openapi or swagger property at the document root of " + file.getAbsolutePath());
-    }
-
 }

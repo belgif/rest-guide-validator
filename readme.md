@@ -236,7 +236,7 @@ The `outputTypes` option determines how the validation report will be available:
 
 | Parameter | Type | Default | Description                                                                                                                 | User property name                 |
 | --------- | ---- | ------- |-----------------------------------------------------------------------------------------------------------------------------|------------------------------------|
-| files | Collection of File |  | file or folder. For a folder all json and yaml files will be used.                                                          | rest-guide-validator.files         |
+| files | Collection of File |  | File, folder, or wildcard pattern. A literal folder selects its immediate JSON and YAML files.                              | rest-guide-validator.files         |
 | excludedFiles | Collection of File | | File(s) or folder(s) to exclude from validation. Use of wildcards is possible.                                              | rest-guide-validator.excludedFiles | 
 | fileWithExclusions | Collection of FileWithExclusion |  | _obsoleted_ IGNORED a file and a collection of excludesPath. `x-ignore-rules` should be used instead.                       | DEPRECATED                         |
 | excludeResources | Collection of String | | _obsoleted_ IGNORED paths in the API to exclude from the validation for all files. `x-ignore-rules` should be used instead. | DEPRECATED                         |
@@ -246,6 +246,13 @@ The `outputTypes` option determines how the validation report will be available:
 | jsonOutputFile | File | ${rest-guide-validator.outputDir}/validationReport.json | Output file for JSON validation report.                                                                                     | rest-guide-validator.jsonOutputFile | 
 | groupBy   | rule / file | rule | Specify how you want to group the violation output                                                                          | rest-guide-validator.groupBy |
 | failOnMissingOpenAPI | boolean | true | Specify if the build should fail if the openapi file cannot be found                                                        | rest-guide-validator.failOnMissingOpenAPI |
+
+For example, `<file>src/main/resources/**/*.yaml</file>` selects `.yaml` files directly in
+`src/main/resources` and in its subdirectories. In these Ant-style patterns, use `/` as the separator, `*` for zero or more
+characters within a segment, `?` for one character, and `**` as a segment for zero or more
+directories. Brackets and braces are literal. Of the matching files, only `.yaml`, `.yml`, and `.json`
+files are validated as OpenAPI inputs. A pattern with no matches contributes no files and does not
+prevent other inputs from being validated.
 
 ## Standalone belgif-rest-guide-validator
 From version 2.2.0 onwards, a standalone installer for Windows is included. You can download the .msi installer from the [releases page](https://github.com/belgif/rest-guide-validator/releases).

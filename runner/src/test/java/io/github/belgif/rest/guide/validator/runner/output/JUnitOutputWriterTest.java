@@ -9,6 +9,7 @@ import io.github.belgif.rest.guide.validator.runner.output.junit.Testcase;
 import io.github.belgif.rest.guide.validator.runner.output.junit.Testsuite;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -19,7 +20,7 @@ class JUnitOutputWriterTest {
     void writeEmpty() {
         try {
             var outputProcessor = new JUnitOutputProcessor(OutputGroupBy.RULE, Files.createTempDirectory("tmp").toFile());
-            outputProcessor.write(new Testsuite());
+            outputProcessor.write(new Testsuite(), null);
         } catch (IOException e) {
             fail(e);
         }
@@ -56,7 +57,7 @@ class JUnitOutputWriterTest {
 
         try {
             var outputProcessor = new JUnitOutputProcessor(OutputGroupBy.RULE, Files.createTempDirectory("tmp").toFile());
-            outputProcessor.write(testsuite);
+            outputProcessor.write(testsuite, null);
         } catch (IOException e) {
             fail(e);
         }
@@ -74,7 +75,7 @@ class JUnitOutputWriterTest {
 
     private ViolationReport getViolationAggregator() throws IOException {
         var openApiViolationAggregator = new ViolationReport();
-        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line("", 155), ViolationLevel.REQUIRED, "/myPointer");
+        openApiViolationAggregator.addViolation("Rule-test", "The rume message", null, new Line(new File(""), 155), ViolationLevel.REQUIRED, "/myPointer");
 
         return openApiViolationAggregator;
     }

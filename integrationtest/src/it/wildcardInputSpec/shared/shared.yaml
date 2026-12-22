@@ -1,0 +1,10 @@
+openapi: 3.0.0
+x-reusable-definitions-only: true
+info:
+  title: Shared schemas
+  version: v1
+paths: {}
+components:
+  schemas:
+    shared_bad:
+      type: object

@@ -53,7 +53,10 @@ public class ValidationRunner {
         var isValid = new AtomicBoolean(true);
         var violationReports = filesToProcess.stream().map(file -> OpenApiValidator.callRules(file, excludedFiles)).toList();
         isValid.set(violationReports.stream().allMatch(ViolationReport::isOasValid));
-        outputProcessors.forEach(processor -> processor.process(new ViolationReport(violationReports)));
+        if (!outputProcessors.isEmpty()) {
+            var report = new ViolationReport(violationReports);
+            outputProcessors.forEach(processor -> processor.process(report));
+        }
         return isValid.get();
     }
 
@@ -99,8 +102,13 @@ public class ValidationRunner {
     }
 
     private static List<File> buildFilesToProcess(List<File> files) throws FileNotFoundException {
-        if (files == null || files.isEmpty())
+        if (files == null || files.isEmpty()) {
             throw new IllegalArgumentException("rest-guide-validator needs at least one file ! Set the '-f' or '--files' parameter.");
+        }
+        files = InputFileUtil.expandInputFiles(files);
+        if (files.isEmpty()) {
+            throw new FileNotFoundException("No files found to validate. Please check the provided file paths.");
+        }
         Optional<File> fileNotFound = files.stream().filter(file -> !file.exists()).findAny();
         if (fileNotFound.isPresent()) {
             throw new FileNotFoundException("File not found: " + fileNotFound.get().getAbsolutePath());
@@ -143,7 +151,7 @@ public class ValidationRunner {
                 sb.append("\t\t").append(outputType).append("\n");
             }
         }
-            sb.append("\t").append("GroupBy: ").append(groupBy).append("\n");
+        sb.append("\t").append("GroupBy: ").append(groupBy).append("\n");
         if (outputTypes.size() > 1 || (!outputTypes.contains(OutputType.CONSOLE) && !outputTypes.contains(OutputType.NONE))) {
             sb.append("\t").append("OutputDir: ").append(outputDir).append("\n");
         }

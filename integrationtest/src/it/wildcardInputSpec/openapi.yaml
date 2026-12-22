@@ -1,0 +1,9 @@
+openapi: 3.0.0
+info:
+  title: Root wildcard API
+  version: v1
+paths: {}
+components:
+  schemas:
+    root_bad:
+      type: object

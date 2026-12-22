@@ -19,7 +19,11 @@ import java.util.List;
 @Getter
 public class ValidatorOptions {
 
-    @CommandLine.Parameters(paramLabel = "file", description = "File(s) or folder(s), space separated. For a folder all json and yaml files will be used.")
+    @CommandLine.Parameters(paramLabel = "file", description = "Files, folders, or wildcard patterns, space separated. "
+            + "A literal folder selects its immediate JSON and YAML files. "
+            + "Use wildcards as follows: '*' matches zero or more characters within a path segment, "
+            + "'?' matches one character, and '**' as a path segment matches zero or more directories. "
+            + "For example, '**/*.yaml' selects YAML files recursively.")
     private List<File> files;
 
     @CommandLine.Option(names = {"-e", "--excludedFile"}, description = "File(s) or folder(s) to exclude from validation. For multiple values, repeat -e or --excludedFile. Use of wildcards is possible.")
