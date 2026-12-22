@@ -1,0 +1,30 @@
+openapi: 3.0.0
+info:
+  title: Sample API
+  version: 1.0.0
+servers:
+  - url: /demo/v1
+paths: { }
+components:
+  schemas:
+    NoAdditionalProperties:
+      type: object
+      properties:
+        myFirstProperty:
+          type: string
+    SomeAdditionalProperties:
+      type: object
+      properties:
+        myFirstProperty:
+          type: string
+      additionalProperties:
+        oneOf:
+          - type: object
+          - type: string
+    AdditionalPropertiesNotFalse:
+      type: object
+      properties:
+        myFirstProperty:
+          type: string
+      not:
+        additionalProperties: false

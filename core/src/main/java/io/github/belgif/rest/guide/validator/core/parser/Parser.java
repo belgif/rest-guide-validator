@@ -319,10 +319,12 @@ public class Parser {
 
     private void parseServers(ParserResult result) {
         var serverModels = result.openAPI.getServers();
-        for (Server server : serverModels) {
-            int index = serverModels.indexOf(server);
-            var def = new ServerDefinition(server, server.getUrl(), openApiFile, index, result);
-            result.servers.add(def);
+        if (serverModels != null) {
+            for (Server server : serverModels) {
+                int index = serverModels.indexOf(server);
+                var def = new ServerDefinition(server, server.getUrl(), openApiFile, index, result);
+                result.servers.add(def);
+            }
         }
     }
 

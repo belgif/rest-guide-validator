@@ -80,7 +80,7 @@ components:
             title: RequestBodyWithSchema
   schemas:
     Pet:
-      type: "object"
+      type: object
       required:
         - id
         - name

@@ -1,0 +1,49 @@
+openapi: 3.0.4
+info:
+  title: Type should be declared
+  version: 1.0.0
+paths:
+  /myPath:
+    get:
+      operationId: myOperation
+      responses:
+        200:
+          description: Very good 200
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchemaWithType"
+components:
+  schemas:
+    SchemaWithType:
+      type: object
+      properties:
+        prop1:
+          type: string
+          format: date-time
+    ValidSchemaWithoutType:
+      type: object
+      properties:
+        prop1:
+          type: string
+          oneOf:
+            - format: date-time
+              not:
+                format: binary
+            - format: uuid
+            - not:
+                format: email
+          not:
+            format: ipv4
+        prop2:
+          type: object
+          oneOf:
+            - properties:
+                prop3:
+                  type: string
+                  format: date-time
+            - properties:
+                prop4:
+                  type: string
+                  format: uuid
+        prop5: {}
